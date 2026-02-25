@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SAT Math Practice — For You</title>
+  <style>
+    :root{--accent:#0b66ff;--bg:#f7fafc;--card:#fff;--success:#10b981;--warn:#f59e0b}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:var(--bg);color:#0b1724}
+    .wrap{max-width:920px;margin:18px auto;padding:16px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    h1{font-size:1.05rem;margin:0}
+    .card{background:var(--card);border-radius:12px;padding:16px;margin-top:14px;box-shadow:0 8px 20px rgba(2,6,23,0.06)}
+    .menu{display:flex;gap:12px;flex-wrap:wrap}
+    button{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:600;cursor:pointer;transition:0.2s}
+    button:hover{opacity:0.9;transform:translateY(-1px)}
+    .q{font-size:1.05rem;margin:12px 0;white-space:pre-wrap}
+    .choices{display:grid;gap:8px;margin-top:8px}
+    .choice{display:flex;gap:10px;align-items:center;padding:12px;border-radius:8px;border:1px solid #e6eef8;background:#fff;text-align:left;cursor:pointer;transition:0.15s}
+    .choice:hover{background:#f0f4ff}
+    .choice .label{min-width:28px;height:28px;border-radius:999px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-right:6px}
+    .choice.correct{border-color:var(--success);background:#e9fff1}
+    .choice.wrong{border-color:#f56565;background:#fff5f5}
+    .muted{color:#6b7280}
+    .small{font-size:0.9rem;color:#374151}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .hidden{display:none}
+    .status-success{color:var(--success);font-weight:600}
+    .status-warn{color:var(--warn);font-weight:600}
+    .status-msg{min-height:20px;font-weight:500}
+    @media (max-width:520px){.wrap{padding:10px;margin:8px}h1{font-size:1rem}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🎯 SAT Math Practice — For You</h1>
+      <div class="muted small">Lesgoo lesgoo we got thisss.</div>
+    </header>
+
+    <div id="mainMenu" class="card">
+      <h2>Welcome! 💫</h2>
+      <p class="small muted">You're gonna do great babyyy</p>
+      <div class="menu">
+        <div>
+          <button id="module1Btn">Module 1 — 22 Questions</button>
+          <div class="small muted">Mixed topics</div>
+        </div>
+        <div>
+          <button id="module2Btn">Module 2 — 22 Questions</button>
+          <div class="small muted">More questions</div>
+        </div>
+      </div>
+      <hr/>
+      <div style="margin-top:8px" class="small">💡 Tip: Take breaks babyyy</div>
+    </div>
+
+    <div id="moduleStartScreen" class="card hidden">
+      <h2 id="moduleStartLabel">Module</h2>
+      <div class="small" id="moduleStartInfo">LEGO LEGO</div>
+      <p class="small muted" style="margin-top:8px">You dagoat trust yourselff</p>
+      <div style="margin-top:12px" class="controls">
+        <button id="beginModuleBtn">Begin Module</button>
+        <button id="beginModuleNewBtn">Begin with fresh questions</button>
+        <button id="cancelStartBtn">Cancel</button>
+      </div>
+    </div>
+
+    <div id="moduleScreen" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <div class="small">Module: <strong id="moduleLabel"></strong></div>
+          <div class="small">Question <span id="qIndex">0</span> / <span id="qTotal">22</span></div>
+        </div>
+        <div style="flex:1;text-align:center;min-width:200px">
+          <div id="statusMsg" class="small status-msg">One question at a time babyy</div>
+        </div>
+        <div class="controls">
+          <button id="pauseBtn">Exit</button>
+          <button id="reviewBtn" disabled>Review</button>
+        </div>
+      </div>
+
+      <div id="questionCard" style="margin-top:12px">
+        <div class="q" id="questionText">Loading...</div>
+        <div class="choices" id="choices"></div>
+        <div id="hintArea" class="small muted" style="margin-top:8px"></div>
+        <div style="margin-top:12px" class="controls">
+          <button id="hintBtn">Show Explanation</button>
+          <button id="skipBtn">Skip</button>
+          <button id="nextBtn" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="reviewScreen" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div><h2>Your Answers</h2><div class="small" id="reviewModuleLabel"></div></div>
+        <div><button id="backToMenuBtn">Back to Menu</button></div>
+      </div>
+
+      <div id="reviewList" style="margin-top:12px"></div>
+    </div>
+
+    <div id="transitionScreen" class="card hidden">
+      <h2>LESGO GOODJOBB BABYY</h2>
+      <p class="small muted">You beasted Module 1. Module 2 starts in:</p>
+      <div style="margin-top:16px;text-align:center">
+        <div style="font-size:3rem;font-weight:bold;color:var(--accent)" id="countdownDisplay">3</div>
+        <div class="small muted" style="margin-top:8px">Get ready...</div>
+        <div style="margin-top:16px" class="controls" style="justify-content:center">
+          <button id="skipTransitionBtn">Go Now →</button>
+          <button id="backFromTransitionBtn" style="background:#999">Back to Menu</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Utilities
+    const randInt=(a,b)=>Math.floor(Math.random()*(b-a+1))+a
+    const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+    // Personalized encouragement messages
+    const encouragementMsg = {
+      correct: [
+        "MI BOMBO I SO PROUD OF YOU",
+        "LESGOO MI BOMBOO",
+        "YOU DAGOATT",
+        "AYEEE YESSIRRRR",
+        "BOMBOCLAT GOODJOB BABY",
+        "MI BOMBO"
+      ],
+      incorrect: [
+        "ISOKEY YOU GOT IT NEXT TIME",
+        "try look at explanation hehe",
+        "DASOKEY",
+        "KEEP GOIN BABYY"
+      ],
+      skip: [
+        "ISOKEY ISOKEY!",
+        "isokeyy we come back to that laterrr"
+      ],
+      start: [
+        "You got this baby!",
+        "LESGOOOOO",
+        "Take your time babyy",
+        "I believe in youuuuu!"
+      ]
+    }
+
+    function randMsg(msgs){ return msgs[Math.floor(Math.random() * msgs.length)] }
+
+    // SAT-style generators
+    function sat_choiceShuffle(arr){ return shuffle(arr.slice()).map(x=>String(x)) }
+
+    function gen_linear_sat(){
+      const m = randInt(-5,5) || 2, b = randInt(-12,12), x = randInt(-8,8), y = m*x + b
+      const text = `A line has equation y = ${m}x ${b>=0?'+':''}${b}. If y = ${y}, what is the value of x?`
+      const correct = String(x)
+      const choices = sat_choiceShuffle([correct, String(-x), String(x + (x>0?1:-1)), String(Math.round((y - b) / (m || 1)) )])
+      return {type:'Linear',text,choices,answerIndex:choices.indexOf(correct),explanation:`Isolate x: ${m}x ${b>=0?'+':''}${b} = ${y} ⇒ x=${x}.`}
+    }
+
+    function gen_system_sat(){
+      const a = randInt(1,6), b = randInt(1,6), x = randInt(-5,5), y = randInt(-5,5)
+      const e1 = a*x + b*y, c = randInt(-6,6), d = randInt(1,6), e2 = c*x + d*y
+      const text = `Solve the system:\n${a}x + ${b}y = ${e1}\n${c}x + ${d}y = ${e2}\nWhat is x?`
+      const correct = String(x)
+      const choices = sat_choiceShuffle([correct, String(x + randInt(1,3)), String(x - randInt(1,3)), String(Math.round(e1 / (a||1)))])
+      return {type:'System',text,choices,answerIndex:choices.indexOf(correct),explanation:`Solve by substitution or elimination; x=${x}.`}
+    }
+
+    function gen_quadratic_sat(){
+      let r1 = randInt(-6,6), r2 = randInt(-6,6)
+      if(r1 === r2) r2++
+      const text = `A quadratic polynomial has roots r1 and r2. If r1 = ${r1}, which of the following could be r2?`
+      const correct = String(r2)
+      const choices = sat_choiceShuffle([correct, String(-r1), String(r1 + r2), String(r2 + randInt(1,3))])
+      return {type:'Quadratic',text,choices,answerIndex:choices.indexOf(correct),explanation:`The other root is r2 = ${r2}.`}
+    }
+
+    function gen_percent_sat(){
+      const original = randInt(30,600), increase = randInt(8,40)
+      const newVal = +(original * (1 + increase/100)).toFixed(2)
+      const text = `A store increases the price of an item from $${original} by ${increase}%. After the increase, what is the new price?`
+      const correct = String(newVal.toFixed(2))
+      const choices = sat_choiceShuffle([correct, String((original*(1+(increase+randInt(2,6))/100)).toFixed(2)), String((original*(1 - increase/100)).toFixed(2)), String((original + (original * increase/100) + 1).toFixed(2))])
+      return {type:'Percent',text,choices,answerIndex:choices.indexOf(correct),explanation:`New price = $${original}×(1+${increase}%) = $${newVal}.`}
+    }
+
+    function gen_ratio_sat(){
+      const a = randInt(1,9), b = randInt(1,9), factor = randInt(2,10), B = b * factor, A = a * factor
+      const text = `If A:B = ${a}:${b} and B = ${B}, what is A?`
+      const correct = String(A)
+      const choices = sat_choiceShuffle([correct, String(A + randInt(1,5)), String(Math.max(1, A - randInt(1,5))), String(Math.round(B/a))])
+      return {type:'Ratio',text,choices,answerIndex:choices.indexOf(correct),explanation:`Scale = ${factor} → A=${A}.`}
+    }
+
+    function gen_geometry_sat(){
+      const base = randInt(4,20), h = randInt(3,16), area = (0.5 * base * h).toFixed(1)
+      const text = `A triangle has base ${base} and height ${h}. What is its area?`
+      const correct = String(area)
+      const choices = sat_choiceShuffle([correct, String((0.5*base*(h+randInt(1,5))).toFixed(1)), String((base*h).toFixed(1)), String((0.5*(base-1)*h).toFixed(1))])
+      return {type:'Geometry',text,choices,answerIndex:choices.indexOf(String(area)),explanation:`Area = 1/2×base×height = ${area}.`}
+    }
+
+    function gen_exponent_sat(){
+      const a=randInt(2,8), b=randInt(2,4), correct = String(Math.pow(a,b))
+      const text = `What is ${a}^${b}?`
+      const choices = sat_choiceShuffle([correct, String(Math.pow(a,b-1)), String(Math.pow(a-1,b)), String(Math.pow(a,b)+randInt(1,15))])
+      return {type:'Exponents',text,choices,answerIndex:choices.indexOf(correct),explanation:`${a}^${b} = ${correct}.`}
+    }
+
+    function gen_fractions_sat(){
+      const n1=randInt(1,9), d1=randInt(2,9), n2=randInt(1,9), d2=randInt(2,9), val = (n1/d1)+(n2/d2), correct = val.toFixed(3)
+      const text = `Calculate ${n1}/${d1} + ${n2}/${d2}. Round to 3 decimal places.`
+      const choices = sat_choiceShuffle([String(correct), String((val + 0.1).toFixed(3)), String((val - 0.12).toFixed(3)), String((val + 0.02).toFixed(3))])
+      return {type:'Fractions',text,choices,answerIndex:choices.indexOf(String(correct)),explanation:`Rounded result = ${correct}.`}
+    }
+
+    function gen_functions_sat(){
+      const m = randInt(-4,6), b = randInt(-8,8), x = randInt(-6,6), correct = String(m*x + b)
+      const text = `If f(x) = ${m}x ${b>=0?'+':''}${b}, what is f(${x})?`
+      const choices = sat_choiceShuffle([correct, String(m*(x+1)+b), String(m*x + b + 1), String(m*(x-1)+b)])
+      return {type:'Functions',text,choices,answerIndex:choices.indexOf(correct),explanation:`Evaluate f(${x}) = ${correct}.`}
+    }
+
+    function gen_inequality_sat(){
+      const a = randInt(1,6), b = randInt(-9,9), bound = (-b / a).toFixed(2)
+      const text = `Solve for x: ${a}x ${b>=0?'+':''}${b} > 0. Which inequality must be true?`
+      const correct = `x > ${bound}`
+      const choices = sat_choiceShuffle([correct, `x < ${bound}`, `x ≥ ${bound}`, `x ≤ ${bound}`])
+      return {type:'Inequality',text,choices,answerIndex:choices.indexOf(correct),explanation:`Solve: x > ${bound}.`}
+    }
+
+    const pool = [gen_linear_sat, gen_system_sat, gen_quadratic_sat, gen_percent_sat, gen_ratio_sat, gen_geometry_sat, gen_exponent_sat, gen_fractions_sat, gen_functions_sat, gen_inequality_sat]
+
+    // Module handling
+    const MODULE_SIZE = 22
+    function buildModuleQuestions(){
+      const qs = []
+      for(let i=0;i<MODULE_SIZE;i++){
+        const g = pool[randInt(0,pool.length-1)]
+        const q = g()
+        while(q.choices.length < 4) q.choices.push('N/A')
+        qs.push(q)
+      }
+      return qs
+    }
+
+    function keyForModule(n){ return 'sat_module_' + n }
+
+    // DOM refs
+    const mainMenu = document.getElementById('mainMenu')
+    const moduleStartScreen = document.getElementById('moduleStartScreen')
+    const moduleScreen = document.getElementById('moduleScreen')
+    const reviewScreen = document.getElementById('reviewScreen')
+    const transitionScreen = document.getElementById('transitionScreen')
+    const module1Btn = document.getElementById('module1Btn')
+    const module2Btn = document.getElementById('module2Btn')
+    const moduleLabel = document.getElementById('moduleLabel')
+    const qIndexEl = document.getElementById('qIndex')
+    const qTotalEl = document.getElementById('qTotal')
+    const questionText = document.getElementById('questionText')
+    const choicesEl = document.getElementById('choices')
+    const hintArea = document.getElementById('hintArea')
+    const hintBtn = document.getElementById('hintBtn')
+    const skipBtn = document.getElementById('skipBtn')
+    const nextBtn = document.getElementById('nextBtn')
+    const pauseBtn = document.getElementById('pauseBtn')
+    const reviewBtn = document.getElementById('reviewBtn')
+    const reviewList = document.getElementById('reviewList')
+    const reviewModuleLabel = document.getElementById('reviewModuleLabel')
+    const backToMenuBtn = document.getElementById('backToMenuBtn')
+    const statusMsg = document.getElementById('statusMsg')
+    const beginModuleBtn = document.getElementById('beginModuleBtn')
+    const beginModuleNewBtn = document.getElementById('beginModuleNewBtn')
+    const cancelStartBtn = document.getElementById('cancelStartBtn')
+    const skipTransitionBtn = document.getElementById('skipTransitionBtn')
+    const backFromTransitionBtn = document.getElementById('backFromTransitionBtn')
+
+    let currentModule = null
+    let pendingModuleId = null
+    let transitionTimeout = null
+
+    function newModule(n, forceNew=false){
+      const key = keyForModule(n)
+      const saved = localStorage.getItem(key)
+      if(saved && !forceNew){
+        try{ const obj = JSON.parse(saved); return obj } catch(e) {}
+      }
+      const questions = buildModuleQuestions()
+      const responses = Array(MODULE_SIZE).fill(null)
+      const obj = {id:n, questions, responses, index:0, startedAt:Date.now()}
+      localStorage.setItem(key,JSON.stringify(obj))
+      return obj
+    }
+
+    function saveModuleState(mod){ localStorage.setItem(keyForModule(mod.id), JSON.stringify(mod)) }
+
+    function showModuleStart(n){
+      pendingModuleId = n
+      moduleStartScreen.classList.remove('hidden')
+      mainMenu.classList.add('hidden')
+      reviewScreen.classList.add('hidden')
+      moduleScreen.classList.add('hidden')
+      transitionScreen.classList.add('hidden')
+      document.getElementById('moduleStartLabel').textContent = 'Module '+n
+      document.getElementById('moduleStartInfo').textContent = `This is Module ${n}. ${randMsg(encouragementMsg.start)}`
+    }
+
+    function startModule(n, forceNew=false){
+      currentModule = newModule(n, forceNew)
+      moduleStartScreen.classList.add('hidden')
+      reviewScreen.classList.add('hidden')
+      moduleScreen.classList.remove('hidden')
+      transitionScreen.classList.add('hidden')
+      moduleLabel.textContent = 'Module '+n
+      qTotalEl.textContent = MODULE_SIZE
+      statusMsg.textContent = randMsg(encouragementMsg.start)
+      renderQuestion()
+      reviewBtn.disabled = false
+    }
+
+    function exitToMenu(){ 
+      currentModule = null
+      if(transitionTimeout) clearTimeout(transitionTimeout)
+      moduleScreen.classList.add('hidden'); 
+      reviewScreen.classList.add('hidden'); 
+      moduleStartScreen.classList.add('hidden')
+      transitionScreen.classList.add('hidden')
+      mainMenu.classList.remove('hidden') 
+    }
+
+    function renderQuestion(){
+      const i = currentModule.index
+      qIndexEl.textContent = i+1
+      const q = currentModule.questions[i]
+      questionText.textContent = q.text
+      choicesEl.innerHTML = ''
+      hintArea.textContent = ''
+      const labels = ['A','B','C','D']
+      q.choices.forEach((c,idx)=>{
+        const el = document.createElement('div')
+        el.className = 'choice'
+        el.innerHTML = `<div class="label">${labels[idx]}</div><div style="flex:1">${c}</div>`
+        el.onclick = ()=>selectChoice(idx)
+        choicesEl.appendChild(el)
+      })
+      const resp = currentModule.responses[i]
+      nextBtn.disabled = true
+      if(resp !== null){ markChoices(resp.selected); nextBtn.disabled = false }
+    }
+
+    function markChoices(selectedIdx){
+      const i = currentModule.index
+      const q = currentModule.questions[i]
+      const correct = q.answerIndex
+      Array.from(choicesEl.children).forEach((el,idx)=>{
+        el.style.pointerEvents = 'none'
+        if(idx === correct) el.classList.add('correct')
+        if(idx === selectedIdx && idx !== correct) el.classList.add('wrong')
+      })
+    }
+
+    function selectChoice(idx){
+      if(!currentModule) return
+      const i = currentModule.index
+      const q = currentModule.questions[i]
+      const correct = q.answerIndex
+      currentModule.responses[i] = {selected:idx, correct: idx===correct}
+      saveModuleState(currentModule)
+      markChoices(idx)
+      
+      if(idx === correct){
+        statusMsg.innerHTML = `<span class="status-success">${randMsg(encouragementMsg.correct)}</span>`
+      } else {
+        statusMsg.innerHTML = `<span class="status-warn">${randMsg(encouragementMsg.incorrect)}</span>`
+      }
+      
+      nextBtn.disabled = false
+    }
+
+    function skipQuestion(){
+      if(!currentModule) return
+      const i = currentModule.index
+      currentModule.responses[i] = {selected:null, correct:false, skipped:true}
+      saveModuleState(currentModule)
+      statusMsg.textContent = randMsg(encouragementMsg.skip)
+      nextBtn.disabled = false
+    }
+
+    function nextQuestion(){
+      if(!currentModule) return
+      statusMsg.textContent = randMsg(encouragementMsg.start)
+      if(currentModule.index < MODULE_SIZE - 1){
+        currentModule.index++
+        saveModuleState(currentModule)
+        renderQuestion()
+      } else {
+        buildReview(currentModule)
+      }
+    }
+
+    function buildReview(mod){
+      reviewModuleLabel.textContent = 'Module '+mod.id + ' — Review your answers'
+      reviewList.innerHTML = ''
+      let correctCount = 0
+      mod.responses.forEach((r,idx)=>{
+        if(r && r.correct) correctCount++
+        const q = mod.questions[idx]
+        const container = document.createElement('div')
+        container.className = 'card'
+        container.style.marginBottom = '12px'
+        container.innerHTML = `<div style="font-weight:600">Q${idx+1}: ${q.type}</div>
+          <div style="margin-top:6px">${q.text}</div>`
+        const choicesDiv = document.createElement('div')
+        choicesDiv.style.marginTop = '8px'
+        q.choices.forEach((c,i)=>{
+          const span = document.createElement('div')
+          span.style.padding='8px'
+          span.style.borderRadius='6px'
+          span.style.border='1px solid #eef2ff'
+          span.style.marginTop='6px'
+          if(i === q.answerIndex) { span.style.background='#e9fff1'; span.style.borderColor='green' }
+          if(r && r.selected === i && i !== q.answerIndex){ span.style.background='#fff5f5'; span.style.borderColor='#f56565' }
+          span.textContent = `${String.fromCharCode(65+i)}. ${c}`
+          choicesDiv.appendChild(span)
+        })
+        container.appendChild(choicesDiv)
+        const note = document.createElement('div')
+        note.className='small muted'
+        note.style.marginTop='8px'
+        const selText = r ? (r.selected === null ? 'Skipped' : `You: ${r.selected===null?'-':String.fromCharCode(65+r.selected)}`) : 'Not answered'
+        const correctText = `Correct: ${String.fromCharCode(65+q.answerIndex)}`
+        note.innerHTML = `${selText} — ${correctText}`
+        container.appendChild(note)
+        const expl = document.createElement('div')
+        expl.className='small'
+        expl.style.marginTop='8px'
+        expl.innerHTML = `<strong>Explanation:</strong> ${q.explanation || 'Check the official explanation.'}`
+        container.appendChild(expl)
+        reviewList.appendChild(container)
+      })
+
+      // Actions
+      const actions = document.createElement('div')
+      actions.style.display = 'flex'
+      actions.style.gap = '8px'
+      actions.style.marginTop = '12px'
+      actions.style.flexWrap = 'wrap'
+
+      const retakeBtn = document.createElement('button')
+      retakeBtn.textContent = 'Retake (fresh questions)'
+      retakeBtn.onclick = ()=>{
+        const modId = mod.id
+        const key = keyForModule(modId)
+        const newMod = { id:modId, questions: buildModuleQuestions(), responses: Array(MODULE_SIZE).fill(null), index:0, startedAt:Date.now() }
+        localStorage.setItem(key, JSON.stringify(newMod))
+        startModule(modId, true)
+      }
+
+      const retakeSameBtn = document.createElement('button')
+      retakeSameBtn.textContent = 'Retake (same questions)'
+      retakeSameBtn.onclick = ()=>{
+        const modId = mod.id
+        const key = keyForModule(modId)
+        const saved = JSON.parse(localStorage.getItem(key) || '{}')
+        if(saved && saved.questions){
+          saved.responses = Array(MODULE_SIZE).fill(null)
+          saved.index = 0
+          saved.startedAt = Date.now()
+          localStorage.setItem(key, JSON.stringify(saved))
+          startModule(modId, false)
+        } else {
+          startModule(modId, true)
+        }
+      }
+
+      actions.appendChild(retakeBtn)
+      actions.appendChild(retakeSameBtn)
+
+      if(mod.id === 1){
+        const goto2 = document.createElement('button')
+        goto2.textContent = 'Go to Module 2 →'
+        goto2.onclick = ()=>{ startTransitionToModule2() }
+        actions.appendChild(goto2)
+      }
+
+      reviewList.appendChild(actions)
+
+      moduleScreen.classList.add('hidden')
+      reviewScreen.classList.remove('hidden')
+    }
+
+    function startTransitionToModule2(){
+      transitionScreen.classList.remove('hidden')
+      reviewScreen.classList.add('hidden')
+      let countdown = 3
+      document.getElementById('countdownDisplay').textContent = countdown
+      
+      const tick = ()=>{
+        countdown--
+        if(countdown > 0){
+          document.getElementById('countdownDisplay').textContent = countdown
+          transitionTimeout = setTimeout(tick, 1000)
+        } else {
+          showModuleStart(2)
+        }
+      }
+      transitionTimeout = setTimeout(tick, 1000)
+    }
+
+    // Event hooks
+    module1Btn.onclick = ()=>showModuleStart(1)
+    module2Btn.onclick = ()=>showModuleStart(2)
+    pauseBtn.onclick = ()=>{ if(confirm('Exit module? Your progress is saved.')) exitToMenu() }
+    hintBtn.onclick = ()=>{ const i=currentModule.index; const q=currentModule.questions[i]; hintArea.innerHTML = `<div style="background:#fef3c7;border:1px solid #fcd34d;padding:8px;border-radius:6px"><strong>💡 Explanation:</strong> ${q.explanation || 'Check your work step by step.'}</div>` }
+    skipBtn.onclick = ()=>{ skipQuestion() }
+    nextBtn.onclick = ()=>{ nextQuestion() }
+    reviewBtn.onclick = ()=>{ buildReview(currentModule) }
+    backToMenuBtn.onclick = ()=>{ exitToMenu() }
+
+    beginModuleBtn.onclick = ()=>{ if(pendingModuleId) startModule(pendingModuleId, false); pendingModuleId = null }
+    beginModuleNewBtn.onclick = ()=>{ if(pendingModuleId) startModule(pendingModuleId, true); pendingModuleId = null }
+    cancelStartBtn.onclick = ()=>{ pendingModuleId = null; moduleStartScreen.classList.add('hidden'); mainMenu.classList.remove('hidden') }
+
+    skipTransitionBtn.onclick = ()=>{ if(transitionTimeout) clearTimeout(transitionTimeout); showModuleStart(2) }
+    backFromTransitionBtn.onclick = ()=>{ if(transitionTimeout) clearTimeout(transitionTimeout); exitToMenu() }
+  </script>
+</body>
+</html>
